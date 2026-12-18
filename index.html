@@ -823,7 +823,7 @@ mark.kw-num {
         <tr><td><span class="kbd">F</span></td><td>Đánh dấu câu cần ôn lại (Flag)</td></tr>
         <tr><td><span class="kbd">Z</span> / <span class="kbd">Esc</span></td><td>Bật / tắt Chế độ Tập trung (Focus Mode)</td></tr>
         <tr><td><span class="kbd">H</span> / <span class="kbd">?</span></td><td>Mở / đóng bảng phím tắt này</td></tr>
-        <tr><td><span class="kbd">Chuột phải</span> (trên thẻ)</td><td>Chuyển nhanh sang câu tiếp theo (khi không bôi đen chữ)</td></tr>
+        <tr><td><span class="kbd">2 nút hông chuột</span></td><td>Chuyển Câu trước (Back) / Câu tiếp theo (Forward)</td></tr>
       </tbody>
     </table>
     <p style="font-size:12.5px;color:var(--text-muted);">Trên điện thoại: chạm vùng đáp án lớn (≥ 46px), dùng thanh điều hướng dưới đáy hoặc vuốt ngang trái/phải để chuyển câu.</p>
@@ -1625,16 +1625,16 @@ LESSONS["lesson_13"] = {"title": "Bệnh Phong (Leprosy)", "group": "Bộ 2: Chu
     }
   }, { passive: true });
 
-  // Right-click inside card (when no text selected and not in input) -> next question
-  $('anki-card').addEventListener('contextmenu', e => {
+  // Mouse side buttons (Back = button 3 -> prev, Forward = button 4 -> next)
+  const handleSideMouse = (e, trigger) => {
+    if (e.button !== 3 && e.button !== 4) return;
     if (state.activeTab === 'summary' || state.subTab !== 'anki') return;
-    const tag = (e.target && e.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    const sel = window.getSelection ? String(window.getSelection()).trim() : '';
-    if (sel.length > 0) return;
     e.preventDefault();
-    stepQuestion(state.activeTab, 1);
-  });
+    if (trigger) stepQuestion(state.activeTab, e.button === 3 ? -1 : 1);
+  };
+  window.addEventListener('mousedown', e => handleSideMouse(e, true));
+  window.addEventListener('mouseup', e => handleSideMouse(e, false));
+  window.addEventListener('auxclick', e => handleSideMouse(e, false));
 
   // Keyboard shortcuts
   document.addEventListener('keydown', e => {
